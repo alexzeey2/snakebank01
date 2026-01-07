@@ -1,0 +1,1428 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>FlexBank - Your Money Partner</title>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&family=DM+Sans:wght@400;500;700&display=swap" rel="stylesheet">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #0F4C81;
+            --primary-light: #1565A0;
+            --secondary: #00A86B;
+            --accent: #FFB300;
+            --bg: #F5F7FA;
+            --card: #FFFFFF;
+            --text: #1A1A1A;
+            --text-light: #6B7280;
+            --border: #E5E7EB;
+            --success: #10B981;
+            --danger: #EF4444;
+        }
+
+        body {
+            font-family: 'DM Sans', sans-serif;
+            background: var(--bg);
+            color: var(--text);
+            overflow-x: hidden;
+        }
+
+        .app-container {
+            max-width: 480px;
+            margin: 0 auto;
+            background: var(--card);
+            min-height: 100vh;
+            position: relative;
+            box-shadow: 0 0 40px rgba(0,0,0,0.05);
+        }
+
+        /* Header Styles */
+        .header {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            padding: 60px 24px 40px;
+            color: white;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .header::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            right: -20%;
+            width: 300px;
+            height: 300px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 50%;
+        }
+
+        .header::after {
+            content: '';
+            position: absolute;
+            bottom: -30%;
+            left: -10%;
+            width: 200px;
+            height: 200px;
+            background: rgba(255,255,255,0.03);
+            border-radius: 50%;
+        }
+
+        .logo {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .logo-icon {
+            width: 40px;
+            height: 40px;
+            background: var(--accent);
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 900;
+            color: var(--primary);
+            box-shadow: 0 4px 12px rgba(255,179,0,0.3);
+        }
+
+        .balance-section {
+            margin-top: 32px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .balance-label {
+            font-size: 14px;
+            opacity: 0.9;
+            margin-bottom: 8px;
+            font-weight: 500;
+        }
+
+        .balance-amount {
+            font-family: 'Outfit', sans-serif;
+            font-size: 42px;
+            font-weight: 700;
+            display: flex;
+            align-items: baseline;
+            gap: 4px;
+        }
+
+        .currency {
+            font-size: 24px;
+            opacity: 0.8;
+        }
+
+        /* Main Content */
+        .main-content {
+            padding: 24px 24px 100px;
+        }
+
+        .page-title {
+            font-family: 'Outfit', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: var(--primary);
+            margin-bottom: 24px;
+        }
+
+        .quick-actions {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-bottom: 32px;
+        }
+
+        .action-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .action-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            opacity: 0;
+            transition: opacity 0.3s ease;
+        }
+
+        .action-card:hover {
+            transform: translateY(-4px);
+            box-shadow: 0 12px 24px rgba(15,76,129,0.15);
+            border-color: var(--primary);
+        }
+
+        .action-card:hover::before {
+            opacity: 1;
+        }
+
+        .action-card:hover .action-icon,
+        .action-card:hover .action-title {
+            color: white;
+            position: relative;
+            z-index: 1;
+        }
+
+        .action-icon {
+            width: 48px;
+            height: 48px;
+            margin: 0 auto 12px;
+            transition: all 0.3s ease;
+        }
+
+        .action-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--primary);
+            transition: fill 0.3s ease;
+        }
+
+        .action-card:hover .action-icon svg {
+            fill: white;
+        }
+
+        .action-card.disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-card.disabled:hover {
+            transform: none;
+            box-shadow: none;
+            border-color: var(--border);
+        }
+
+        .action-card.disabled:hover::before {
+            opacity: 0;
+        }
+
+        .action-card.disabled:hover .action-icon svg,
+        .action-card.disabled:hover .action-title {
+            color: var(--text);
+        }
+
+        .action-card.disabled:hover .action-icon svg {
+            fill: var(--primary);
+        }
+
+        .action-title {
+            font-weight: 600;
+            font-size: 16px;
+            color: var(--text);
+            transition: color 0.3s ease;
+        }
+
+        /* Info Cards */
+        .info-card {
+            background: linear-gradient(135deg, #F0F9FF 0%, #E0F2FE 100%);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 24px;
+            border: 1px solid rgba(15,76,129,0.1);
+        }
+
+        .info-card.success {
+            background: linear-gradient(135deg, #F0FDF4 0%, #DCFCE7 100%);
+            border-color: rgba(0,168,107,0.1);
+        }
+
+        .info-title {
+            font-weight: 600;
+            font-size: 18px;
+            margin-bottom: 8px;
+            color: var(--primary);
+        }
+
+        .info-text {
+            color: var(--text-light);
+            font-size: 14px;
+            line-height: 1.6;
+        }
+
+        .info-highlight {
+            font-size: 32px;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-top: 12px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Form Styles */
+        .form-group {
+            margin-bottom: 24px;
+        }
+
+        .form-label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: var(--text);
+            font-size: 14px;
+        }
+
+        .form-input {
+            width: 100%;
+            padding: 16px;
+            border: 2px solid var(--border);
+            border-radius: 12px;
+            font-size: 16px;
+            font-family: 'DM Sans', sans-serif;
+            transition: all 0.3s ease;
+            background: var(--card);
+        }
+
+        .form-input:focus {
+            outline: none;
+            border-color: var(--primary);
+            box-shadow: 0 0 0 4px rgba(15,76,129,0.1);
+        }
+
+        .loan-options {
+            display: grid;
+            gap: 12px;
+            margin-bottom: 24px;
+        }
+
+        .loan-option {
+            padding: 20px;
+            border: 2px solid var(--border);
+            border-radius: 16px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: var(--card);
+        }
+
+        .loan-option:hover {
+            border-color: var(--primary);
+            background: #F0F9FF;
+        }
+
+        .loan-option.selected {
+            border-color: var(--primary);
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+        }
+
+        .loan-amount {
+            font-weight: 700;
+            font-size: 20px;
+            font-family: 'Outfit', sans-serif;
+        }
+
+        .loan-duration {
+            font-size: 14px;
+            opacity: 0.8;
+        }
+
+        /* Investment Cards */
+        .investment-card {
+            background: var(--card);
+            border: 2px solid var(--border);
+            border-radius: 20px;
+            padding: 24px;
+            margin-bottom: 16px;
+            transition: all 0.3s ease;
+        }
+
+        .investment-card:hover {
+            border-color: var(--secondary);
+            box-shadow: 0 8px 20px rgba(0,168,107,0.1);
+        }
+
+        .investment-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .investment-title {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text);
+        }
+
+        .investment-rate {
+            background: var(--secondary);
+            color: white;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-weight: 700;
+            font-size: 14px;
+        }
+
+        .investment-details {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 16px;
+            margin-top: 16px;
+        }
+
+        .detail-item {
+            text-align: center;
+        }
+
+        .detail-label {
+            font-size: 12px;
+            color: var(--text-light);
+            margin-bottom: 4px;
+        }
+
+        .detail-value {
+            font-weight: 700;
+            font-size: 18px;
+            color: var(--text);
+            font-family: 'Outfit', sans-serif;
+        }
+
+        /* Buttons */
+        .btn {
+            width: 100%;
+            padding: 18px;
+            border: none;
+            border-radius: 16px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            font-family: 'DM Sans', sans-serif;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(15,76,129,0.3);
+        }
+
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(15,76,129,0.4);
+        }
+
+        .btn-primary:active {
+            transform: translateY(0);
+        }
+
+        .btn-success {
+            background: linear-gradient(135deg, var(--secondary) 0%, #00C879 100%);
+            color: white;
+            box-shadow: 0 8px 20px rgba(0,168,107,0.3);
+        }
+
+        .btn-success:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 12px 28px rgba(0,168,107,0.4);
+        }
+
+        .btn-secondary {
+            background: var(--card);
+            color: var(--primary);
+            border: 2px solid var(--primary);
+        }
+
+        .btn-secondary:hover {
+            background: var(--primary);
+            color: white;
+        }
+
+        /* Bottom Navigation */
+        .bottom-nav {
+            position: fixed;
+            bottom: 0;
+            left: 50%;
+            transform: translateX(-50%);
+            max-width: 480px;
+            width: 100%;
+            background: var(--card);
+            border-top: 1px solid var(--border);
+            display: flex;
+            justify-content: space-around;
+            padding: 12px 0;
+            box-shadow: 0 -4px 20px rgba(0,0,0,0.05);
+        }
+
+        .nav-item {
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 4px;
+            cursor: pointer;
+            padding: 8px;
+            transition: all 0.3s ease;
+            border-radius: 12px;
+            margin: 0 4px;
+        }
+
+        .nav-item:hover {
+            background: rgba(15,76,129,0.05);
+        }
+
+        .nav-item.active {
+            color: var(--primary);
+            background: rgba(15,76,129,0.1);
+        }
+
+        .nav-icon {
+            width: 24px;
+            height: 24px;
+        }
+
+        .nav-icon svg {
+            width: 100%;
+            height: 100%;
+            fill: var(--text-light);
+            transition: fill 0.3s ease;
+        }
+
+        .nav-item.active .nav-icon svg {
+            fill: var(--primary);
+        }
+
+        .nav-item:hover .nav-icon svg {
+            fill: var(--primary);
+        }
+
+        .nav-label {
+            font-size: 11px;
+            font-weight: 600;
+        }
+
+        /* Animations */
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .animate-in {
+            animation: slideIn 0.5s ease forwards;
+        }
+
+        .stat-card {
+            background: var(--card);
+            border-radius: 16px;
+            padding: 20px;
+            border: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .stat-label {
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: 700;
+            font-family: 'Outfit', sans-serif;
+            color: var(--text);
+        }
+
+        .success-message {
+            background: linear-gradient(135deg, var(--success) 0%, #10B981 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 16px;
+            text-align: center;
+            margin-bottom: 24px;
+            font-weight: 600;
+            box-shadow: 0 8px 20px rgba(16,185,129,0.3);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 12px;
+        }
+
+        .success-message svg {
+            width: 24px;
+            height: 24px;
+            fill: white;
+        }
+
+        .profile-section {
+            background: var(--card);
+            border-radius: 20px;
+            padding: 24px;
+            border: 2px solid var(--border);
+            margin-bottom: 16px;
+        }
+
+        .profile-header {
+            text-align: center;
+            padding-bottom: 20px;
+            border-bottom: 2px solid var(--border);
+            margin-bottom: 20px;
+        }
+
+        .profile-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, var(--primary) 0%, var(--primary-light) 100%);
+            margin: 0 auto 16px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 700;
+        }
+
+        .profile-avatar svg {
+            width: 48px;
+            height: 48px;
+            fill: white;
+        }
+
+        .profile-name {
+            font-size: 22px;
+            font-weight: 700;
+            margin-bottom: 4px;
+        }
+
+        .profile-id {
+            font-size: 14px;
+            color: var(--text-light);
+        }
+
+        .profile-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 16px 0;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .profile-item:last-child {
+            border-bottom: none;
+        }
+
+        .profile-label {
+            color: var(--text-light);
+            font-size: 14px;
+        }
+
+        .profile-value {
+            font-weight: 600;
+            color: var(--text);
+        }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // Helper function to format Nigerian Naira
+        function formatNaira(amount) {
+            return '₦' + amount.toLocaleString('en-NG', { minimumFractionDigits: 0, maximumFractionDigits: 0 });
+        }
+
+        // Initialize localStorage data
+        function initializeData() {
+            if (!localStorage.getItem('flexbank_data')) {
+                const initialData = {
+                    balance: 0,
+                    loans: [],
+                    investments: [],
+                    totalBorrowed: 0,
+                    totalInvested: 0,
+                    totalDeposited: 0
+                };
+                localStorage.setItem('flexbank_data', JSON.stringify(initialData));
+            } else {
+                // Update existing data to include totalDeposited if it doesn't exist
+                const data = getData();
+                let needsUpdate = false;
+                
+                if (data.totalDeposited === undefined) {
+                    data.totalDeposited = 0;
+                    needsUpdate = true;
+                }
+                
+                // Clean up invalid loans (loans taken before deposit requirements)
+                if (data.totalDeposited === 0 && (data.loans.length > 0 || data.totalBorrowed > 0)) {
+                    // Remove all loans if no deposits were made
+                    const loanAmount = data.totalBorrowed;
+                    data.loans = [];
+                    data.totalBorrowed = 0;
+                    // Adjust balance by removing loan amounts that shouldn't be there
+                    data.balance = Math.max(0, data.balance - loanAmount);
+                    needsUpdate = true;
+                }
+                
+                // Recalculate totals to fix any inconsistencies
+                if (data.loans.length > 0) {
+                    const actualTotalBorrowed = data.loans.reduce((sum, loan) => sum + loan.amount, 0);
+                    if (actualTotalBorrowed !== data.totalBorrowed) {
+                        data.totalBorrowed = actualTotalBorrowed;
+                        needsUpdate = true;
+                    }
+                } else if (data.totalBorrowed !== 0) {
+                    // No loans but totalBorrowed is not 0, fix it
+                    data.totalBorrowed = 0;
+                    needsUpdate = true;
+                }
+                
+                if (needsUpdate) {
+                    saveData(data);
+                }
+            }
+        }
+
+        function getData() {
+            return JSON.parse(localStorage.getItem('flexbank_data'));
+        }
+
+        function saveData(data) {
+            localStorage.setItem('flexbank_data', JSON.stringify(data));
+        }
+
+        let currentPage = 'home';
+        let selectedLoanAmount = null;
+        let customLoanAmount = '';
+        let loanDuration = '30';
+        let investAmount = '';
+        let investDuration = '365';
+        let depositAmount = '';
+
+        // Render functions
+        function renderHomePage() {
+            const data = getData();
+            const hasActiveLoans = data.loans.length > 0;
+            const canBorrow = data.totalDeposited >= 1000 && !hasActiveLoans;
+            const maxBorrowable = Math.min(Math.floor(data.totalDeposited * 0.5), 100000);
+            
+            return `
+                <div class="animate-in">
+                    <div class="header">
+                        <div class="logo">
+                            <div class="logo-icon">F</div>
+                            FlexBank
+                        </div>
+                        <div class="balance-section">
+                            <div class="balance-label">Your Balance</div>
+                            <div class="balance-amount">
+                                <span class="currency">₦</span>
+                                ${data.balance.toLocaleString('en-NG', { minimumFractionDigits: 0 })}
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="main-content">
+                        <div class="quick-actions">
+                            <div class="action-card" onclick="showDepositModal()">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M11 17h2v-1h1c.55 0 1-.45 1-1v-3c0-.55-.45-1-1-1h-3v-1h4V8h-2V7h-2v1h-1c-.55 0-1 .45-1 1v3c0 .55.45 1 1 1h3v1H9v2h2v1zm9-13H4c-1.11 0-1.99.89-1.99 2L2 18c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4V6h16v12z"/>
+                                    </svg>
+                                </div>
+                                <div class="action-title">Deposit Money</div>
+                            </div>
+                            <div class="action-card ${!canBorrow ? 'disabled' : ''}" onclick="${canBorrow ? 'navigateTo(\'borrow\')' : 'showBorrowRequirements()'}">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                                    </svg>
+                                </div>
+                                <div class="action-title">Borrow Money</div>
+                            </div>
+                            <div class="action-card" onclick="navigateTo('invest')">
+                                <div class="action-icon">
+                                    <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                        <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                                    </svg>
+                                </div>
+                                <div class="action-title">Invest Money</div>
+                            </div>
+                        </div>
+
+                        ${!canBorrow ? `
+                            <div class="info-card" style="background: linear-gradient(135deg, #FEF3C7 0%, #FDE68A 100%); border-color: rgba(251,191,36,0.2);">
+                                <div class="info-title" style="color: #92400E;">Borrow Eligibility</div>
+                                <div class="info-text" style="color: #78350F;">
+                                    ${data.totalDeposited < 1000 
+                                        ? `Deposit at least ₦1,000 to unlock borrowing. Current deposits: ${formatNaira(data.totalDeposited)}`
+                                        : hasActiveLoans
+                                        ? 'Please repay your active loan before borrowing again.'
+                                        : 'You are eligible to borrow!'}
+                                </div>
+                            </div>
+                        ` : `
+                            <div class="info-card" style="background: linear-gradient(135deg, #D1FAE5 0%, #A7F3D0 100%); border-color: rgba(16,185,129,0.2);">
+                                <div class="info-title" style="color: #065F46;">You Can Borrow</div>
+                                <div class="info-text" style="color: #047857;">
+                                    Up to ${formatNaira(maxBorrowable)} (50% of your deposits)
+                                </div>
+                            </div>
+                        `}
+
+                        <div class="info-card">
+                            <div class="info-title">Total Deposited</div>
+                            <div class="info-text">Money you've added to your account</div>
+                            <div class="info-highlight">${formatNaira(data.totalDeposited)}</div>
+                        </div>
+
+                        <div class="info-card">
+                            <div class="info-title">Total Borrowed</div>
+                            <div class="info-text">Borrow at 0% interest - Pay back anytime</div>
+                            <div class="info-highlight">${formatNaira(data.totalBorrowed)}</div>
+                        </div>
+
+                        <div class="info-card success">
+                            <div class="info-title">Total Invested</div>
+                            <div class="info-text">Earn 18% per year on your investments</div>
+                            <div class="info-highlight">${formatNaira(data.totalInvested)}</div>
+                        </div>
+
+                        ${data.loans.length > 0 ? `
+                            <div class="stat-card" style="border-color: #FCA5A5; background: #FEF2F2;">
+                                <div class="stat-label" style="color: #991B1B;">Active Loans (Pay to Borrow Again)</div>
+                                ${data.loans.map(loan => `
+                                    <div style="display: flex; justify-content: space-between; align-items: center; margin-top: 12px; padding-top: 12px; border-top: 1px solid #FCA5A5;">
+                                        <div>
+                                            <div style="font-weight: 700; font-size: 18px; color: #991B1B;">${formatNaira(loan.amount)}</div>
+                                            <div style="font-size: 12px; color: #7F1D1D;">Due: ${loan.dueDate}</div>
+                                        </div>
+                                        <button class="btn btn-secondary" style="padding: 8px 16px; width: auto; font-size: 14px;" onclick="repayLoan(${loan.id}, ${loan.amount})">Repay</button>
+                                    </div>
+                                `).join('')}
+                            </div>
+                        ` : ''}
+
+                        ${data.investments.length > 0 ? `
+                            <div class="stat-card">
+                                <div class="stat-label">Active Investments</div>
+                                <div class="stat-value">${data.investments.length}</div>
+                            </div>
+                        ` : ''}
+                    </div>
+
+                    <!-- Deposit Modal -->
+                    <div id="deposit-modal" style="display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); z-index: 1000; align-items: center; justify-content: center;">
+                        <div style="background: white; border-radius: 24px; padding: 32px; max-width: 400px; width: 90%; margin: 0 auto;">
+                            <h2 style="font-family: 'Outfit', sans-serif; font-size: 24px; margin-bottom: 24px; color: var(--primary);">Deposit Money</h2>
+                            
+                            <div class="form-group">
+                                <label class="form-label">Enter Amount</label>
+                                <input 
+                                    type="number" 
+                                    class="form-input"
+                                    id="deposit-amount-input"
+                                    placeholder="Enter amount (₦)"
+                                    value="${depositAmount}"
+                                    oninput="depositAmount = this.value"
+                                />
+                            </div>
+
+                            <div style="display: flex; gap: 12px;">
+                                <button class="btn btn-secondary" onclick="closeDepositModal()" style="flex: 1;">Cancel</button>
+                                <button class="btn btn-primary" onclick="handleDeposit()" style="flex: 1;">Deposit</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBorrowPage() {
+            const data = getData();
+            const hasActiveLoans = data.loans.length > 0;
+            const canBorrow = data.totalDeposited >= 1000 && !hasActiveLoans;
+            const maxBorrowable = Math.min(Math.floor(data.totalDeposited * 0.5), 100000);
+            
+            const loanOptions = [
+                { amount: 5000, duration: '30 days' },
+                { amount: 10000, duration: '30 days' },
+                { amount: 25000, duration: '60 days' },
+                { amount: 50000, duration: '90 days' }
+            ].filter(option => option.amount <= maxBorrowable);
+
+            return `
+                <div class="header">
+                    <div class="logo">
+                        <div class="logo-icon">F</div>
+                        FlexBank
+                    </div>
+                </div>
+
+                <div class="main-content animate-in">
+                    <div class="page-title">Borrow Money</div>
+
+                    ${!canBorrow ? `
+                        <div class="info-card" style="background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%); border-color: rgba(239,68,68,0.2);">
+                            <div class="info-title" style="color: #991B1B;">Cannot Borrow Yet</div>
+                            <div class="info-text" style="color: #7F1D1D;">
+                                ${data.totalDeposited < 1000 
+                                    ? `You need to deposit at least ₦1,000 to borrow. Current deposits: ${formatNaira(data.totalDeposited)}`
+                                    : 'Please repay your active loan first before taking another loan.'}
+                            </div>
+                        </div>
+                        <button class="btn btn-primary" onclick="navigateTo('home')">
+                            Go Back Home
+                        </button>
+                    ` : `
+                        <div id="borrow-success" style="display: none;" class="success-message">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                            </svg>
+                            <span>Loan Approved! Money added to your account.</span>
+                        </div>
+
+                        <div id="borrow-form">
+                            <div class="info-card">
+                                <div class="info-title">Zero Interest!</div>
+                                <div class="info-text">
+                                    Borrow money at 0% interest. Pay back whenever you're ready, no hidden fees.
+                                </div>
+                            </div>
+
+                            <div class="info-card success">
+                                <div class="info-title">Maximum You Can Borrow</div>
+                                <div class="info-text">50% of your total deposits (₦${data.totalDeposited.toLocaleString()})</div>
+                                <div class="info-highlight">${formatNaira(maxBorrowable)}</div>
+                            </div>
+
+                            ${loanOptions.length > 0 ? `
+                                <div class="form-group">
+                                    <div class="form-label">Select Amount or Enter Custom</div>
+                                    <div class="loan-options">
+                                        ${loanOptions.map(option => `
+                                            <div class="loan-option ${selectedLoanAmount === option.amount ? 'selected' : ''}" 
+                                                 onclick="selectLoanAmount(${option.amount})">
+                                                <div>
+                                                    <div class="loan-amount">${formatNaira(option.amount)}</div>
+                                                    <div class="loan-duration">${option.duration}</div>
+                                                </div>
+                                            </div>
+                                        `).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+
+                            <div class="form-group">
+                                <label class="form-label">Or Enter Custom Amount (Max: ${formatNaira(maxBorrowable)})</label>
+                                <input 
+                                    type="number" 
+                                    class="form-input"
+                                    id="custom-loan-amount"
+                                    placeholder="Enter amount (₦)"
+                                    max="${maxBorrowable}"
+                                    value="${customLoanAmount}"
+                                    oninput="handleCustomLoanAmount(this.value)"
+                                />
+                            </div>
+
+                            <div class="form-group">
+                                <label class="form-label">Repayment Duration</label>
+                                <select class="form-input" id="loan-duration" onchange="loanDuration = this.value">
+                                    <option value="30" ${loanDuration === '30' ? 'selected' : ''}>30 Days</option>
+                                    <option value="60" ${loanDuration === '60' ? 'selected' : ''}>60 Days</option>
+                                    <option value="90" ${loanDuration === '90' ? 'selected' : ''}>90 Days</option>
+                                    <option value="120" ${loanDuration === '120' ? 'selected' : ''}>120 Days</option>
+                                </select>
+                            </div>
+
+                            <button class="btn btn-primary" onclick="handleBorrow()">
+                                Get Loan Now
+                            </button>
+                        </div>
+                    `}
+                </div>
+            `;
+        }
+
+        function renderInvestPage() {
+            const data = getData();
+            const amount = parseFloat(investAmount) || 0;
+            const days = parseInt(investDuration);
+            const rate = 0.18;
+            const returns = amount * (Math.pow(1 + rate / 365, days) - 1);
+
+            return `
+                <div class="header">
+                    <div class="logo">
+                        <div class="logo-icon">F</div>
+                        FlexBank
+                    </div>
+                </div>
+
+                <div class="main-content animate-in">
+                    <div class="page-title">Invest Money</div>
+
+                    <div id="invest-success" style="display: none;" class="success-message">
+                        <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                            <path d="M9 16.17L4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41z"/>
+                        </svg>
+                        <span>Investment Started! Watch your money grow daily.</span>
+                    </div>
+
+                    <div id="invest-form">
+                        <div class="info-card success">
+                            <div class="info-title">18% Returns Per Year!</div>
+                            <div class="info-text">
+                                Your money grows daily. Withdraw anytime with all your earnings.
+                            </div>
+                        </div>
+
+                        <div class="stat-card">
+                            <div class="stat-label">Available Balance</div>
+                            <div class="stat-value">${formatNaira(data.balance)}</div>
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Investment Amount</label>
+                            <input 
+                                type="number" 
+                                class="form-input"
+                                id="invest-amount"
+                                placeholder="Enter amount to invest (₦)"
+                                value="${investAmount}"
+                                oninput="handleInvestAmount(this.value)"
+                            />
+                        </div>
+
+                        <div class="form-group">
+                            <label class="form-label">Investment Duration</label>
+                            <select class="form-input" id="invest-duration" onchange="handleInvestDuration(this.value)">
+                                <option value="30" ${investDuration === '30' ? 'selected' : ''}>1 Month (30 days)</option>
+                                <option value="90" ${investDuration === '90' ? 'selected' : ''}>3 Months (90 days)</option>
+                                <option value="180" ${investDuration === '180' ? 'selected' : ''}>6 Months (180 days)</option>
+                                <option value="365" ${investDuration === '365' ? 'selected' : ''}>1 Year (365 days)</option>
+                            </select>
+                        </div>
+
+                        ${amount > 0 ? `
+                            <div class="investment-card">
+                                <div class="investment-header">
+                                    <div class="investment-title">Expected Returns</div>
+                                    <div class="investment-rate">18%</div>
+                                </div>
+                                <div class="investment-details">
+                                    <div class="detail-item">
+                                        <div class="detail-label">You Invest</div>
+                                        <div class="detail-value">${formatNaira(amount)}</div>
+                                    </div>
+                                    <div class="detail-item">
+                                        <div class="detail-label">You'll Get Back</div>
+                                        <div class="detail-value" style="color: var(--secondary)">
+                                            ${formatNaira(amount + returns)}
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        ` : ''}
+
+                        <button class="btn btn-success" onclick="handleInvest()">
+                            Start Investment
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderAccountPage() {
+            const data = getData();
+            return `
+                <div class="header">
+                    <div class="logo">
+                        <div class="logo-icon">F</div>
+                        FlexBank
+                    </div>
+                </div>
+
+                <div class="main-content animate-in">
+                    <div class="page-title">My Account</div>
+
+                    <div class="profile-section">
+                        <div class="profile-header">
+                            <div class="profile-avatar">
+                                <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                    <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                                </svg>
+                            </div>
+                            <div class="profile-name">Your Name</div>
+                            <div class="profile-id">Account #FB${Date.now().toString().slice(-6)}</div>
+                        </div>
+
+                        <div class="profile-item">
+                            <div class="profile-label">Account Balance</div>
+                            <div class="profile-value">${formatNaira(data.balance)}</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Total Deposited</div>
+                            <div class="profile-value">${formatNaira(data.totalDeposited || 0)}</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Total Borrowed</div>
+                            <div class="profile-value">${formatNaira(data.totalBorrowed)}</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Total Invested</div>
+                            <div class="profile-value">${formatNaira(data.totalInvested)}</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Active Loans</div>
+                            <div class="profile-value">${data.loans.length}</div>
+                        </div>
+                        <div class="profile-item">
+                            <div class="profile-label">Active Investments</div>
+                            <div class="profile-value">${data.investments.length}</div>
+                        </div>
+                    </div>
+
+                    <div class="info-card">
+                        <div class="info-title">How FlexBank Works</div>
+                        <div class="info-text">
+                            <strong>Deposit:</strong> Add money to unlock borrowing (min ₦1,000)<br/>
+                            <strong>Borrow:</strong> Get loans at 0% interest (up to 50% of deposits, max ₦100,000)<br/>
+                            <strong>Invest:</strong> Earn 18% returns per year<br/>
+                            <strong>Note:</strong> Repay loans before borrowing again
+                        </div>
+                    </div>
+
+                    <div style="margin-top: 24px;">
+                        <button class="btn btn-secondary" onclick="resetAccount()" style="background: #FEE2E2; color: #991B1B; border-color: #FCA5A5;">
+                            Reset Account
+                        </button>
+                    </div>
+
+                    <div class="info-card" style="background: linear-gradient(135deg, #FEE2E2 0%, #FECACA 100%); border-color: rgba(239,68,68,0.2); margin-top: 16px;">
+                        <div class="info-title" style="color: #991B1B;">Reset Account</div>
+                        <div class="info-text" style="color: #7F1D1D; margin-bottom: 12px;">
+                            Having issues? Reset your account to start fresh. This will clear all loans, investments, and balance.
+                        </div>
+                        <button class="btn btn-secondary" onclick="resetAccount()" style="background: white; color: #DC2626; border-color: #DC2626;">
+                            Reset Account
+                        </button>
+                    </div>
+                </div>
+            `;
+        }
+
+        function renderBottomNav() {
+            return `
+                <div class="bottom-nav">
+                    <div class="nav-item ${currentPage === 'home' ? 'active' : ''}" onclick="navigateTo('home')">
+                        <div class="nav-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/>
+                            </svg>
+                        </div>
+                        <div class="nav-label">Home</div>
+                    </div>
+                    <div class="nav-item ${currentPage === 'borrow' ? 'active' : ''}" onclick="navigateTo('borrow')">
+                        <div class="nav-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M21 18v1c0 1.1-.9 2-2 2H5c-1.11 0-2-.9-2-2V5c0-1.1.89-2 2-2h14c1.1 0 2 .9 2 2v1h-9c-1.11 0-2 .9-2 2v8c0 1.1.89 2 2 2h9zm-9-2h10V8H12v8zm4-2.5c-.83 0-1.5-.67-1.5-1.5s.67-1.5 1.5-1.5 1.5.67 1.5 1.5-.67 1.5-1.5 1.5z"/>
+                            </svg>
+                        </div>
+                        <div class="nav-label">Borrow</div>
+                    </div>
+                    <div class="nav-item ${currentPage === 'invest' ? 'active' : ''}" onclick="navigateTo('invest')">
+                        <div class="nav-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M16 6l2.29 2.29-4.88 4.88-4-4L2 16.59 3.41 18l6-6 4 4 6.3-6.29L22 12V6z"/>
+                            </svg>
+                        </div>
+                        <div class="nav-label">Invest</div>
+                    </div>
+                    <div class="nav-item ${currentPage === 'account' ? 'active' : ''}" onclick="navigateTo('account')">
+                        <div class="nav-icon">
+                            <svg viewBox="0 0 24 24" xmlns="http://www.w3.org/2000/svg">
+                                <path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/>
+                            </svg>
+                        </div>
+                        <div class="nav-label">Account</div>
+                    </div>
+                </div>
+            `;
+        }
+
+        // Navigation
+        function navigateTo(page) {
+            currentPage = page;
+            // Reset values when navigating
+            if (page !== 'borrow') {
+                selectedLoanAmount = null;
+                customLoanAmount = '';
+            }
+            render();
+        }
+
+        // Deposit handlers
+        function showDepositModal() {
+            document.getElementById('deposit-modal').style.display = 'flex';
+        }
+
+        function closeDepositModal() {
+            document.getElementById('deposit-modal').style.display = 'none';
+            depositAmount = '';
+        }
+
+        function handleDeposit() {
+            const amount = parseFloat(depositAmount);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            const data = getData();
+            data.balance += amount;
+            data.totalDeposited += amount;
+            saveData(data);
+
+            depositAmount = '';
+            closeDepositModal();
+            render();
+            alert(`Successfully deposited ${formatNaira(amount)}!`);
+        }
+
+        function showBorrowRequirements() {
+            const data = getData();
+            const hasActiveLoans = data.loans.length > 0;
+            
+            if (data.totalDeposited < 1000) {
+                alert(`You need to deposit at least ₦1,000 to borrow.\n\nCurrent deposits: ${formatNaira(data.totalDeposited)}\nRemaining: ${formatNaira(1000 - data.totalDeposited)}`);
+            } else if (hasActiveLoans) {
+                alert('Please repay your active loan before taking another loan.');
+            }
+        }
+
+        function repayLoan(loanId, amount) {
+            const data = getData();
+            
+            if (data.balance < amount) {
+                alert(`Insufficient balance. You need ${formatNaira(amount)} to repay this loan.\n\nCurrent balance: ${formatNaira(data.balance)}`);
+                return;
+            }
+
+            if (confirm(`Repay loan of ${formatNaira(amount)}?`)) {
+                data.loans = data.loans.filter(loan => loan.id !== loanId);
+                data.balance -= amount;
+                data.totalBorrowed -= amount;
+                saveData(data);
+                render();
+                alert('Loan repaid successfully! You can now borrow again.');
+            }
+        }
+
+        function resetAccount() {
+            if (confirm('Are you sure you want to reset your account? This will clear all your data including balance, loans, and investments. This action cannot be undone.')) {
+                const freshData = {
+                    balance: 0,
+                    loans: [],
+                    investments: [],
+                    totalBorrowed: 0,
+                    totalInvested: 0,
+                    totalDeposited: 0
+                };
+                localStorage.setItem('flexbank_data', JSON.stringify(freshData));
+                render();
+                alert('Account reset successfully! You can now start fresh.');
+            }
+        }
+
+        // Borrow handlers
+        function selectLoanAmount(amount) {
+            selectedLoanAmount = amount;
+            customLoanAmount = '';
+            render();
+        }
+
+        function handleCustomLoanAmount(value) {
+            customLoanAmount = value;
+            selectedLoanAmount = null;
+        }
+
+        function handleBorrow() {
+            const data = getData();
+            const amount = selectedLoanAmount || parseFloat(customLoanAmount);
+            const hasActiveLoans = data.loans.length > 0;
+            const maxBorrowable = Math.min(Math.floor(data.totalDeposited * 0.5), 100000);
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            // Check if user has deposited at least 1000
+            if (data.totalDeposited < 1000) {
+                alert(`You need to deposit at least ₦1,000 before borrowing.\n\nCurrent deposits: ${formatNaira(data.totalDeposited)}`);
+                return;
+            }
+
+            // Check if user has active loans
+            if (hasActiveLoans) {
+                alert('Please repay your active loan before taking another loan.');
+                return;
+            }
+
+            // Check if amount exceeds maximum borrowable
+            if (amount > maxBorrowable) {
+                alert(`You can only borrow up to ${formatNaira(maxBorrowable)} (50% of your deposits).\n\nPlease enter a lower amount.`);
+                return;
+            }
+
+            const newLoan = {
+                id: Date.now(),
+                amount: amount,
+                duration: loanDuration,
+                date: new Date().toLocaleDateString(),
+                dueDate: new Date(Date.now() + parseInt(loanDuration) * 24 * 60 * 60 * 1000).toLocaleDateString()
+            };
+
+            data.loans.push(newLoan);
+            data.balance += amount;
+            data.totalBorrowed += amount;
+            saveData(data);
+
+            document.getElementById('borrow-form').style.display = 'none';
+            document.getElementById('borrow-success').style.display = 'block';
+            
+            setTimeout(() => {
+                navigateTo('home');
+            }, 2000);
+        }
+
+        // Invest handlers
+        function handleInvestAmount(value) {
+            investAmount = value;
+            render();
+        }
+
+        function handleInvestDuration(value) {
+            investDuration = value;
+            render();
+        }
+
+        function handleInvest() {
+            const amount = parseFloat(investAmount);
+            const data = getData();
+            
+            if (!amount || amount <= 0) {
+                alert('Please enter a valid amount');
+                return;
+            }
+
+            if (amount > data.balance) {
+                alert('Insufficient balance. Please borrow money first or enter a lower amount.');
+                return;
+            }
+
+            const days = parseInt(investDuration);
+            const rate = 0.18;
+            const returns = amount * (Math.pow(1 + rate / 365, days) - 1);
+
+            const newInvestment = {
+                id: Date.now(),
+                amount: amount,
+                currentValue: amount,
+                duration: investDuration,
+                startDate: Date.now(),
+                lastCalculatedDay: 0,
+                expectedReturns: returns,
+                date: new Date().toLocaleDateString()
+            };
+
+            data.investments.push(newInvestment);
+            data.balance -= amount;
+            data.totalInvested += amount;
+            saveData(data);
+
+            document.getElementById('invest-form').style.display = 'none';
+            document.getElementById('invest-success').style.display = 'block';
+            
+            setTimeout(() => {
+                investAmount = '';
+                navigateTo('home');
+            }, 2000);
+        }
+
+        // Main render function
+        function render() {
+            const app = document.getElementById('app');
+            let content = '';
+            
+            switch(currentPage) {
+                case 'home':
+                    content = renderHomePage();
+                    break;
+                case 'borrow':
+                    content = renderBorrowPage();
+                    break;
+                case 'invest':
+                    content = renderInvestPage();
+                    break;
+                case 'account':
+                    content = renderAccountPage();
+                    break;
+                default:
+                    content = renderHomePage();
+            }
+            
+            app.innerHTML = content + renderBottomNav();
+        }
+
+        // Reset account function
+        function resetAccount() {
+            if (confirm('Are you sure you want to reset your account? This will clear all your data including balance, loans, and investments.')) {
+                const resetData = {
+                    balance: 0,
+                    loans: [],
+                    investments: [],
+                    totalBorrowed: 0,
+                    totalInvested: 0,
+                    totalDeposited: 0
+                };
+                saveData(resetData);
+                alert('Account reset successfully!');
+                navigateTo('home');
+            }
+        }
+
+        // Initialize app
+        document.addEventListener('DOMContentLoaded', function() {
+            initializeData();
+            render();
+        });
+    </script>
+</body>
+</html>

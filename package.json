@@ -1,0 +1,28 @@
+{
+  "name": "flexbank",
+  "version": "1.0.0",
+  "description": "Professional banking simulation app with borrowing and investment features",
+  "main": "index.html",
+  "scripts": {
+    "start": "npx serve .",
+    "dev": "npx serve ."
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/YOUR_USERNAME/flexbank.git"
+  },
+  "keywords": [
+    "banking",
+    "finance",
+    "investment",
+    "loan",
+    "simulator",
+    "nigeria"
+  ],
+  "author": "Xela",
+  "license": "MIT",
+  "bugs": {
+    "url": "https://github.com/YOUR_USERNAME/flexbank/issues"
+  },
+  "homepage": "https://github.com/YOUR_USERNAME/flexbank#readme"
+}
